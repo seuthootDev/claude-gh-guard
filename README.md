@@ -153,6 +153,10 @@ None of these ever block a command; they only limit what the guard can check.
 - The status line judges the push remote, while `gh pr create` is judged against the PR base repo (a `gh-resolved` remote, else `upstream`, else `origin`). In fork workflows the two can differ.
 - On Windows without Git Bash, a wrapped status line is run through `cmd.exe`; a wrapped command containing quotes may not run there.
 
+## Contributing
+
+Contributions are always welcome: bug reports, ideas and pull requests alike. For code changes, please make sure `npm test` and `npm run typecheck` pass.
+
 ## License
 
 MIT
