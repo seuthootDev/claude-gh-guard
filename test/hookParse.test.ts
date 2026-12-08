@@ -26,6 +26,7 @@ test("tilde expansion in cd and git -C", () => {
   assert.equal(parseCommand("git -C ~/work/api push", R, H)[0].cwd, path.resolve(H, "work/api"));
   assert.equal(parseCommand("cd ~ && git push", R, H)[0].cwd, H);
   assert.equal(parseCommand("git -C ~ push", R, H)[0].cwd, H);
+  assert.equal(parseCommand("cd ~\\work\\api && git push", R, H)[0].cwd, path.join(H, "work\\api"));
   assert.equal(parseCommand("cd ~other/x && git push", R, H)[0].cwd, path.resolve(R, "~other/x"));
   assert.equal(parseCommand("git -C ~other/x push", R, H)[0].cwd, path.resolve(R, "~other/x"));
   assert.equal(parseCommand("cd ~/work/api && git commit -m x", R)[0].cwd, path.resolve(R, "~/work/api"));

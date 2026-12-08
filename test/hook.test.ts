@@ -49,6 +49,20 @@ test("work repo, personal ssh key → deny push with fix", async () => {
   assert.equal(r.exitCode, 0);
 });
 
+test("cd ~/... resolves the repo under the user's home before checking", async () => {
+  const repo = path.resolve(home, "work", "app");
+  const d = fakeDeps({
+    files: {
+      [hostsPath]: HOSTS,
+      [path.join(repo, ".git", "HEAD")]: "ref: refs/heads/main\n",
+      [path.join(repo, ".git", "config")]: `[remote "origin"]\n\turl = git@github.com:corp/app.git\n`,
+      [learnedPath]: learned("corp/app", "bob-work"),
+    },
+  });
+  const j = JSON.parse((await runHook(input("cd ~/work/app && gh pr create --fill"), d)).stdout);
+  assert.equal(j.hookSpecificOutput.permissionDecision, "deny");
+});
+
 test("pr with wrong gh account → deny with gh auth switch", async () => {
   const d = fakeDeps({ files: files("git@github.com:corp/app.git", { [learnedPath]: learned("corp/app", "bob-work") }) });
   const j = JSON.parse((await runHook(input("gh pr create --fill"), d)).stdout);
