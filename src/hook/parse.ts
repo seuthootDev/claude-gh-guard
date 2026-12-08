@@ -106,7 +106,14 @@ function isUrlLike(s: string): boolean {
   return slash < 0 || colon < slash;
 }
 
-export function parseCommand(command: string, baseCwd: string): Guarded[] {
+function expandTilde(p: string, home?: string): string {
+  if (!home) return p;
+  if (p === "~") return home;
+  if (p.startsWith("~/") || p.startsWith("~\\")) return path.join(home, p.slice(2));
+  return p;
+}
+
+export function parseCommand(command: string, baseCwd: string, home?: string): Guarded[] {
   const out: Guarded[] = [];
   let cwd = baseCwd;
   for (const seg of tokenize(command)) {
@@ -185,7 +192,7 @@ export function parseCommand(command: string, baseCwd: string): Guarded[] {
       if (seg[i] === "/d") i++;
       if (seg[i] === "--") i++;
       const arg = seg[i];
-      if (arg !== undefined && arg !== "-") cwd = path.resolve(cwd, arg);
+      if (arg !== undefined && arg !== "-") cwd = path.resolve(cwd, expandTilde(arg, home));
       continue;
     }
 
@@ -196,7 +203,7 @@ export function parseCommand(command: string, baseCwd: string): Guarded[] {
         const o = seg[i];
         if (o === "-C") {
           if (seg[i + 1] === undefined) { skip = true; break; }
-          segCwd = path.resolve(segCwd, seg[i + 1]); i += 2;
+          segCwd = path.resolve(segCwd, expandTilde(seg[i + 1], home)); i += 2;
         } else if (o === "-c") {
           const kv = seg[i + 1];
           if (kv === undefined) { skip = true; break; }

@@ -20,6 +20,16 @@ test("cd with no arg or '-' leaves cwd", () => {
   assert.equal(parseCommand("cd && git commit -m x", R)[0].cwd, R);
   assert.equal(parseCommand("cd - && git commit -m x", R)[0].cwd, R);
 });
+test("tilde expansion in cd and git -C", () => {
+  const H = path.resolve("/home/alice");
+  assert.equal(parseCommand("cd ~/work/api && git commit -m x", R, H)[0].cwd, path.resolve(H, "work/api"));
+  assert.equal(parseCommand("git -C ~/work/api push", R, H)[0].cwd, path.resolve(H, "work/api"));
+  assert.equal(parseCommand("cd ~ && git push", R, H)[0].cwd, H);
+  assert.equal(parseCommand("git -C ~ push", R, H)[0].cwd, H);
+  assert.equal(parseCommand("cd ~other/x && git push", R, H)[0].cwd, path.resolve(R, "~other/x"));
+  assert.equal(parseCommand("git -C ~other/x push", R, H)[0].cwd, path.resolve(R, "~other/x"));
+  assert.equal(parseCommand("cd ~/work/api && git commit -m x", R)[0].cwd, path.resolve(R, "~/work/api"));
+});
 test("inline email overrides", () => {
   assert.equal(parseCommand("git -c user.email=me@p.com commit -m x", R)[0].emailOverride, "me@p.com");
   assert.equal(parseCommand("GIT_AUTHOR_EMAIL=me@p.com git commit -m x", R)[0].emailOverride, "me@p.com");

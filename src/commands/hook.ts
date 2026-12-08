@@ -32,7 +32,7 @@ export async function runHook(stdin: string, d: Deps): Promise<{ stdout: string;
     const command = input?.tool_input?.command;
     if (typeof command !== "string") return none;
     const baseCwd = typeof input.cwd === "string" && input.cwd ? input.cwd : process.cwd();
-    const segs = parseCommand(command, baseCwd);
+    const segs = parseCommand(command, baseCwd, d.home);
     if (segs.length === 0) return none;
 
     const start = d.now();
