@@ -10,7 +10,7 @@
 
 Stop Claude Code from committing to your work repo with your personal GitHub account.
 
-It adds two things to Claude Code: a status line segment that always shows which GitHub identity is in play for the current repo, and a `PreToolUse` hook that blocks `git commit`, `git push` and `gh pr create` when the identity is definitely the wrong one. Zero runtime dependencies, Node >= 18.
+It adds two things to Claude Code: a status line segment that always shows which GitHub identity is in play for the current repo, and a `PreToolUse` hook that blocks `git commit`, `git push` and `gh pr create` (or its alias `gh pr new`) when the identity is definitely the wrong one. Zero runtime dependencies, Node >= 18.
 
 **Right account** — the status line confirms the GitHub identity for this repo, followed by the Claude account in use:
 
@@ -83,7 +83,7 @@ The status line also shows which Claude account Claude Code is logged in with, s
 | `git push` over SSH | owner of the SSH key | `ssh -T` for the host (or alias) of the URL git pushes to (`pushurl`, `insteadOf` applied); unknown with a custom SSH command |
 | `git push` over HTTPS with the gh credential helper first | active gh account | `gh` `hosts.yml` |
 | `git push` over HTTPS with another helper first | not checked | push identity unknown |
-| `gh pr create` (including `-R [HOST/]OWNER/REPO` or `GH_REPO`) | active gh account | `gh` `hosts.yml` |
+| `gh pr create` / `gh pr new` (including `-R [HOST/]OWNER/REPO` or `GH_REPO`) | active gh account | `gh` `hosts.yml` |
 
 ## How the expected account is decided
 

@@ -84,6 +84,13 @@ test("env -u / -i drop an earlier GH_REPO, as gh would not see it", () => {
   assert.equal(parseCommand("GH_REPO=corp/app env -i GH_REPO=other/x gh pr create", R)[0].ghRepo, "other/x");
   assert.equal(parseCommand("GH_REPO=corp/app env -u OTHER gh pr create", R)[0].ghRepo, "corp/app");
 });
+test("gh pr new is an alias of gh pr create", () => {
+  assert.deepEqual(parseCommand("gh pr new --fill", R), [{ kind: "pr", cwd: R }]);
+  assert.equal(parseCommand("gh pr new -R corp/app", R)[0].ghRepo, "corp/app");
+  assert.equal(parseCommand("GH_REPO=corp/app gh pr new", R)[0].ghRepo, "corp/app");
+  assert.deepEqual(parseCommand("gh pr news", R), []);
+  assert.deepEqual(parseCommand("gh pr list", R), []);
+});
 test("other gh commands ignored", () => assert.deepEqual(parseCommand("gh pr list && gh issue create", R), []));
 test("push to raw URL / scp / https", () => {
   assert.equal(parseCommand("git push git@github.com:o/r.git", R)[0].remoteUrl, "git@github.com:o/r.git");

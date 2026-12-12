@@ -70,6 +70,13 @@ test("pr with wrong gh account → deny with gh auth switch", async () => {
   assert.match(j.hookSpecificOutput.permissionDecisionReason, /gh auth switch --user bob-work/);
 });
 
+test("pr new (alias) with wrong gh account → deny with gh auth switch", async () => {
+  const d = fakeDeps({ files: files("git@github.com:corp/app.git", { [learnedPath]: learned("corp/app", "bob-work") }) });
+  const j = JSON.parse((await runHook(input("gh pr new --fill"), d)).stdout);
+  assert.equal(j.hookSpecificOutput.permissionDecision, "deny");
+  assert.match(j.hookSpecificOutput.permissionDecisionReason, /gh auth switch --user bob-work/);
+});
+
 test("pr --repo uses that repo regardless of origin", async () => {
   const d = fakeDeps({ files: files("git@github.com:alice/x.git", { [learnedPath]: learned("corp/app", "bob-work") }) });
   const j = JSON.parse((await runHook(input("gh pr create -R corp/app"), d)).stdout);
