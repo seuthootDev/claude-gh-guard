@@ -268,7 +268,7 @@ export function parseCommand(command: string, baseCwd: string, home?: string): G
         out.push(g);
       }
     } else if (isGh(cmd)) {
-      if (seg[i] === "pr" && seg[i + 1] === "create") {
+      if (seg[i] === "pr" && (seg[i + 1] === "create" || seg[i + 1] === "new")) {
         const g: Guarded = { kind: "pr", cwd };
         for (let j = i + 2; j < seg.length; j++) {
           const a = seg[j];
