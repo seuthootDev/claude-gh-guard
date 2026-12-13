@@ -83,6 +83,13 @@ test("pr --repo uses that repo regardless of origin", async () => {
   assert.equal(j.hookSpecificOutput.permissionDecision, "deny");
 });
 
+test("pr new -R uses that repo regardless of origin", async () => {
+  const d = fakeDeps({ files: files("git@github.com:alice/x.git", { [learnedPath]: learned("corp/app", "bob-work") }) });
+  const j = JSON.parse((await runHook(input("gh pr new -R corp/app --fill"), d)).stdout);
+  assert.equal(j.hookSpecificOutput.permissionDecision, "deny");
+  assert.match(j.hookSpecificOutput.permissionDecisionReason, /gh auth switch --user bob-work/);
+});
+
 test("pr GH_REPO uses that repo regardless of origin", async () => {
   const d = fakeDeps({ files: files("git@github.com:alice/x.git", { [learnedPath]: learned("corp/app", "bob-work") }) });
   const j = JSON.parse((await runHook(input("GH_REPO=corp/app gh pr create"), d)).stdout);

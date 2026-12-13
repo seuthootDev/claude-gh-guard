@@ -87,6 +87,9 @@ test("env -u / -i drop an earlier GH_REPO, as gh would not see it", () => {
 test("gh pr new is an alias of gh pr create", () => {
   assert.deepEqual(parseCommand("gh pr new --fill", R), [{ kind: "pr", cwd: R }]);
   assert.equal(parseCommand("gh pr new -R corp/app", R)[0].ghRepo, "corp/app");
+  assert.equal(parseCommand("gh pr new --repo corp/app", R)[0].ghRepo, "corp/app");
+  assert.equal(parseCommand("gh pr new --repo=corp/app", R)[0].ghRepo, "corp/app");
+  assert.equal(parseCommand("GH_REPO=corp/app gh pr new -R other/x", R)[0].ghRepo, "other/x");
   assert.equal(parseCommand("GH_REPO=corp/app gh pr new", R)[0].ghRepo, "corp/app");
   assert.deepEqual(parseCommand("gh pr news", R), []);
   assert.deepEqual(parseCommand("gh pr list", R), []);
