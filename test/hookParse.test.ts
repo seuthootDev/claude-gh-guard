@@ -68,6 +68,9 @@ test("gh pr create --repo / -R / =", () => {
   assert.equal(parseCommand("gh pr create -R corp/app --fill", R)[0].ghRepo, "corp/app");
   assert.equal(parseCommand("gh pr create --repo corp/app", R)[0].ghRepo, "corp/app");
   assert.equal(parseCommand("gh pr create --repo=corp/app", R)[0].ghRepo, "corp/app");
+  assert.equal(parseCommand("gh pr create -Rcorp/app --fill", R)[0].ghRepo, "corp/app");
+  assert.equal(parseCommand("gh pr create -R=corp/app", R)[0].ghRepo, "corp/app");
+  assert.equal(parseCommand("gh pr create -R", R)[0].ghRepo, undefined);
   assert.equal(parseCommand("gh pr create", R)[0].kind, "pr");
 });
 test("GH_REPO env var sets ghRepo for gh pr create", () => {
@@ -87,6 +90,7 @@ test("env -u / -i drop an earlier GH_REPO, as gh would not see it", () => {
 test("gh pr new is an alias of gh pr create", () => {
   assert.deepEqual(parseCommand("gh pr new --fill", R), [{ kind: "pr", cwd: R }]);
   assert.equal(parseCommand("gh pr new -R corp/app", R)[0].ghRepo, "corp/app");
+  assert.equal(parseCommand("gh pr new -Rcorp/app", R)[0].ghRepo, "corp/app");
   assert.equal(parseCommand("gh pr new --repo corp/app", R)[0].ghRepo, "corp/app");
   assert.equal(parseCommand("gh pr new --repo=corp/app", R)[0].ghRepo, "corp/app");
   assert.equal(parseCommand("GH_REPO=corp/app gh pr new -R other/x", R)[0].ghRepo, "other/x");

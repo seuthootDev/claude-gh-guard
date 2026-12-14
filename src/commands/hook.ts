@@ -53,12 +53,19 @@ export async function runHook(stdin: string, d: Deps): Promise<{ stdout: string;
         opts.remoteOverride = r;
         explicit = true;
       } else if (seg.ghRepo !== undefined) {
-        const parts = seg.ghRepo.split("/");
-        if (parts.length !== 2 && parts.length !== 3) continue;
-        const [host, owner, repo] = parts.length === 3 ? parts : ["github.com", parts[0], parts[1]];
-        if (!host || !owner || !repo) continue;
-        opts.remoteOverride = { protocol: "https", host, sshAlias: null, owner, repo };
-        explicit = true;
+        // gh accepts a repo URL for -R / --repo / GH_REPO and turns it into owner/repo.
+        const url = /^https?:\/\//i.test(seg.ghRepo) ? parseRemoteUrl(seg.ghRepo, sshConfig) : null;
+        if (url) {
+          opts.remoteOverride = url;
+          explicit = true;
+        } else {
+          const parts = seg.ghRepo.split("/");
+          if (parts.length !== 2 && parts.length !== 3) continue;
+          const [host, owner, repo] = parts.length === 3 ? parts : ["github.com", parts[0], parts[1]];
+          if (!host || !owner || !repo) continue;
+          opts.remoteOverride = { protocol: "https", host, sshAlias: null, owner, repo };
+          explicit = true;
+        }
       } else if (seg.kind === "pr") {
         opts.remoteName = prRemoteName(findRepo(seg.cwd, d));
       } else if (seg.kind === "push" && seg.remoteName) {

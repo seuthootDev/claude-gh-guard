@@ -83,6 +83,18 @@ test("pr --repo uses that repo regardless of origin", async () => {
   assert.equal(j.hookSpecificOutput.permissionDecision, "deny");
 });
 
+test("pr fused -R and repo URLs use that repo regardless of origin", async () => {
+  const d = fakeDeps({ files: files("git@github.com:alice/x.git", { [learnedPath]: learned("corp/app", "bob-work") }) });
+  for (const command of [
+    "gh pr create -Rcorp/app",
+    "gh pr create -R https://github.com/corp/app",
+    "gh pr create --repo=https://github.com/corp/app.git",
+  ]) {
+    const j = JSON.parse((await runHook(input(command), d)).stdout);
+    assert.equal(j.hookSpecificOutput.permissionDecision, "deny", command);
+  }
+});
+
 test("pr new -R uses that repo regardless of origin", async () => {
   const d = fakeDeps({ files: files("git@github.com:alice/x.git", { [learnedPath]: learned("corp/app", "bob-work") }) });
   const j = JSON.parse((await runHook(input("gh pr new -R corp/app --fill"), d)).stdout);
