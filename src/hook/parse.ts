@@ -274,6 +274,8 @@ export function parseCommand(command: string, baseCwd: string, home?: string): G
           const a = seg[j];
           if ((a === "-R" || a === "--repo") && seg[j + 1] !== undefined) { g.ghRepo = seg[j + 1]; break; }
           if (a.startsWith("--repo=")) { g.ghRepo = a.slice(7); break; }
+          // Fused short flag: -Rcorp/app, or -R=corp/app as pflag also accepts.
+          if (a.startsWith("-R") && a.length > 2) { g.ghRepo = a.slice(2).replace(/^=/, ""); break; }
         }
         if (g.ghRepo === undefined && ghRepoEnv !== undefined) g.ghRepo = ghRepoEnv;
         out.push(g);
